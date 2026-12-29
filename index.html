@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mountain View in 3D</title>
+<meta name="claude:search" content="Interactive 3D model of the Mountain View houses in Drumshanbo, built from the planning drawings: a 4-bed detached house and a terrace of 2-bed units on their site. Orbit the outside, lift off the roof to look into each floor, or walk through the furnished rooms in first person. Works like an architect's walkthrough, doll's house view or virtual house tour.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#23282c;--soft:#5b6368;--pan:#fffffff2;--line:#d9d7d0;--slate:#2f3a44;--larch:#a4562c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#cfdde6;color:var(--ink);font:15px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0 14px;border-radius:6px;white-space:nowrap}
+button:focus-visible,input:focus-visible{outline:3px solid var(--larch);outline-offset:2px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+.pan{background:var(--pan);border-radius:10px;box-shadow:0 2px 14px #1c2a3426}
+header{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font-size:20px;line-height:1.15;font-weight:600;margin:0;padding:11px 14px}
+.seg{display:flex;padding:3px;gap:2px}.seg button[aria-pressed=true]{background:var(--slate);color:#fff}
+.seg button:not([aria-pressed=true]):hover{background:#eceae4}
+.left{display:flex;flex-wrap:wrap;gap:8px}
+footer{position:fixed;left:12px;right:12px;bottom:12px;display:grid;gap:8px;justify-items:center;pointer-events:none}
+footer>*{pointer-events:auto;max-width:100%}
+#rooms{display:flex;gap:6px;overflow-x:auto;padding:6px;scrollbar-width:thin}#rooms button{flex:none;background:#fff;border:1px solid var(--line);text-align:left;line-height:1.15;padding:5px 12px}
+#rooms small{display:block;color:var(--soft);font-size:13px}#rooms button.on{border-color:var(--larch);box-shadow:inset 0 0 0 1px var(--larch)}
+#views{overflow-x:auto;max-width:100%}#views button{flex:none}
+#hint{padding:7px 14px;font-size:14px;color:var(--ink)}
+#labels{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#labels button{position:absolute;left:0;top:0;pointer-events:auto;min-height:0;padding:4px 8px;background:#fffffff0;border-radius:5px;font-size:13px;line-height:1.15;font-weight:500;text-align:center;box-shadow:0 1px 5px #0003}
+#labels button:hover{background:var(--slate);color:#fff}#labels small{display:block;font-weight:400;font-size:13px;opacity:.75}
+#map{position:fixed;left:12px;bottom:150px;padding:8px}#map canvas{display:block;cursor:crosshair}
+#pad{position:fixed;right:12px;bottom:150px;display:grid;grid-template-columns:repeat(3,52px);gap:4px;padding:6px;user-select:none;-webkit-user-select:none;touch-action:none}
+#pad button{min-height:52px;padding:0;display:grid;place-items:center;background:#eceae4}#pad svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#sunw{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:50px}#sun{width:110px;accent-color:var(--larch);min-height:44px}
+dialog{border:0;border-radius:12px;max-width:560px;width:calc(100% - 32px);padding:22px 24px;color:var(--ink);background:#fff;max-height:85%;overflow:auto}dialog::backdrop{background:#1c2a3480}
+dialog h2{margin:0 0 8px;font-size:21px;line-height:1.2}dialog h3{margin:16px 0 4px;font-size:16px}dialog p,dialog ul{margin:0 0 8px}dialog ul{padding-left:20px}dialog button{background:var(--slate);color:#fff;margin-top:10px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#cfdde6;font-size:18px}
+[hidden]{display:none!important}
+#views i{font-style:normal}
+@media(max-width:1000px){#sunw{display:none}#info{position:absolute;right:0;top:0}}
+@media(max-width:800px){.left{flex-direction:column;align-items:flex-start}}
+@media(max-width:600px){#views i{display:none}#info{min-height:44px!important}h1{font-size:17px;padding:12px}button{padding:0 11px}#map{bottom:196px}#pad{bottom:196px;grid-template-columns:repeat(3,46px)}#pad button{min-height:46px}#hint{font-size:13px;padding:5px 10px}}
+@media(max-height:560px){#map,#pad{bottom:130px}#hint{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model of the houses. Drag to look around."></canvas>
+<div id="labels"></div>
+<header>
+ <div class="left"><h1 class="pan">Mountain View, Drumshanbo</h1>
+ <div class="pan seg" id="houses" role="group" aria-label="Choose a house"></div>
+ <div class="pan seg" id="units" role="group" aria-label="Choose a unit" hidden></div></div>
+ <div class="left"><label class="pan" id="sunw">Sun <input id="sun" type="range" min="7.5" max="18.5" step=".25" value="14.5" aria-label="Time of day"><span id="sunt">14:30</span></label>
+ <button class="pan" id="info" style="min-height:50px">About</button></div>
+</header>
+<div id="map" class="pan" hidden><canvas id="mapc" aria-label="Floor plan. Tap to move there."></canvas></div>
+<div id="pad" class="pan" hidden><span></span><button data-k="f" aria-label="Walk forward"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button><span></span><button data-k="l" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3"/></svg></button><button data-k="b" aria-label="Walk back"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg></button><button data-k="r" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a6 6 0 0 0-6 6v3"/></svg></button></div>
+<footer>
+ <div id="hint" class="pan"></div>
+ <div id="rooms" class="pan" role="group" aria-label="Rooms"></div>
+ <div id="views" class="pan seg" role="group" aria-label="View"></div>
+</footer>
+<dialog id="about"><h2>About the model</h2>
+<p>A visual mock-up built from Davitt Plan &amp; Design planning drawings 25013 P04, 25013 P11 rev A and 19076 P02. It is for looking at, not for setting out or pricing.</p>
+<h3>Taken from the drawings</h3><ul><li>Walls, doors, windows, stairs and room positions, from the plan line work</li><li>Floor and ceiling heights, window heights and roof shape, from the sections and elevations</li><li>Furniture layout, mostly as drawn on the plans</li><li>House positions, roads and gardens, from the site layout</li><li>Slate, plaster, dark frames and larch porches on the terrace, from the notes on P11</li></ul>
+<h3>Assumed</h3><ul><li>All inside finishes and colours, kitchen units and lighting</li><li>The detached house's materials, as P04 does not name any</li><li>A few added pieces, such as the desk in the detached house's office</li><li>Units 5 to 7, copied from units 2 to 4 as no drawing for them was supplied</li><li>Ground slopes, smoothed between the spot levels, and simple shapes for the neighbouring houses and trees</li></ul>
+<button id="close">Close</button></dialog>
+<div id="load"><span>Building the houses…</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="houses.js"></script>
+<script src="build.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
