@@ -19,4 +19,5 @@ Then open http://localhost:8000. It needs an internet connection, as three.js (r
 - `build.js`: materials and colours (`MAT`), and the code that builds walls, roofs and furniture
 - `app.js`: the site, cameras, walking and controls
 - `tour.mp4`, `tour.jpg`: the video fly-through and its cover picture
+- `site.jpg`: the picture of the whole site shown while the page loads
 - `ground.png`: roads, paths and gardens, traced from the site layout

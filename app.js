@@ -63,14 +63,14 @@ for(const[k,pi]of[['detached',0],['terrace',1]]){const h=buildHouse(k),g=new THR
 S.updateMatrixWorld(true);
 
 /* ---------- state ---------- */
-const st={house:'detached',view:0,unit:0,room:null},orb={t:V(0,0,0),r:20,th:0,ph:.6},go={t:V(0,0,0),r:20,th:0,ph:.6},me={x:5,y:0,z:7,yaw:0,pitch:0};
+const st={house:'site',view:'out',unit:0,room:null},orb={t:V(0,0,0),r:20,th:0,ph:.6},go={t:V(0,0,0),r:20,th:0,ph:.6},me={x:5,y:0,z:7,yaw:0,pitch:0};
 let moved=false,dirty=2,labels=[];const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=()=>HO[st.house],site_=()=>st.house==='site',walk=()=>st.view==='walk';
 const rooms=()=>site_()?[]:h().H.rooms.map((r,i)=>({n:r[0],a:r[1],s:r[2],rs:r[3],u:r[5]||0,i})).filter(r=>!h().H.units||r.u===st.unit);
 const storeyOf=y=>{const L=h().H.levels,n=h().H.storeys.length;let s=0;for(let i=1;i<n;i++)if(y>L[i]-.9)s=i;return s};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function frame(){ // where the orbit camera should go
- if(site_()){go.t.set(4,0,8);go.r=78;go.th=.25;go.ph=.85;return}
+ if(site_()){go.t.set(4,0,8);go.r=Math.min(150,78*Math.max(1,1.15/cam.aspect));go.th=.25;go.ph=.85;return}
  const H=h().H,T=st.house==='terrace',op=typeof st.view==='number',c=T?[op?(H.split[st.unit]+H.split[st.unit+1])/2:8.5,4.8]:[5.35,3.4],y=op?H.levels[st.view]+.4:3.2;
  go.t.copy(h().g.localToWorld(V(c[0],y,c[1])));const asp=cam.aspect,fit=op?(T?16.5:25):(T?33:31);go.r=fit*Math.max(1,(T&&!op?1.5:op&&T?.75:.95)/asp);go.th=h().p.r+(op?.0:.55);go.ph=op?.4:1.2;if(op&&cv.clientHeight<620)go.r*=1.15}
 function apply(jump){
@@ -88,7 +88,7 @@ function ui(){
  const H=site_()?null:h().H;$('units').hidden=!H||!H.units;if(H&&H.units)seg('units',H.units.map((u,i)=>[String(i),u]),st.unit,k=>{const n=rooms().find(r=>r.i===st.room);st.unit=+k;if(walk())enter(rooms().find(r=>n&&r.n===n.n)||rooms()[0]);else apply()});
  $('views').hidden=!H;if(H)seg('views',[['out','Outside'],...H.storeys.map((s,i)=>[String(i),s.replace(' floor','<i> floor</i>')]),['walk','Walk in<i>side</i>']],st.view,setView);
  const sh=H&&st.view!=='out';$('rooms').hidden=!sh;if(sh){const rs=rooms().filter(r=>walk()||r.s===st.view);$('rooms').innerHTML=rs.map(r=>`<button type="button" data-i="${r.i}" class="${walk()&&r.i===st.room?'on':''}">${esc(r.n)}<small>${r.a?r.a.toFixed(2)+' m²':H.storeys[r.s]}</small></button>`).join('');$('rooms').querySelectorAll('button').forEach(b=>b.onclick=()=>enter(rooms().find(r=>r.i===+b.dataset.i)));const on=$('rooms').querySelector('.on');if(on)$('rooms').scrollLeft=on.offsetLeft-$('rooms').clientWidth/2+on.clientWidth/2}
- $('hint').textContent=walk()?(matchMedia('(pointer:coarse)').matches?'Drag to look around. Use the arrows to walk, stairs included.':'Drag to look. Walk with W A S D or the arrow keys, stairs included.'):site_()?'Drag to turn, scroll or pinch to zoom.':st.view==='out'?'Drag to turn, scroll or pinch to zoom. Pick a floor to lift the roof off.':'Tap a room to step inside it.';
+ $('hint').textContent=walk()?(matchMedia('(pointer:coarse)').matches?'Drag to look around. Use the arrows to walk, stairs included.':'Drag to look. Walk with W A S D or the arrow keys, stairs included.'):site_()?'Pick a house above to look inside. Drag to turn, scroll or pinch to zoom.':st.view==='out'?'Drag to turn, scroll or pinch to zoom. Pick a floor to lift the roof off.':'Tap a room to step inside it.';
  $('hint').hidden=walk()&&moved;$('map').hidden=$('pad').hidden=!walk();
  $('labels').innerHTML='';labels=[];
  if(H&&typeof st.view==='number')for(const r of rooms().filter(r=>r.s===st.view)){const q=r.rs.slice().sort((a,b)=>(b[2]-b[0])*(b[3]-b[1])-(a[2]-a[0])*(a[3]-a[1]))[0],b=document.createElement('button');b.type='button';b.innerHTML=esc(r.n)+(r.a?`<small>${r.a.toFixed(2)} m²</small>`:'');b.onclick=()=>enter(r);$('labels').append(b);labels.push({b,p:h().g.localToWorld(V((q[0]+q[2])/2,H.levels[st.view]+.5,(q[1]+q[3])/2)),a:(q[2]-q[0])*(q[3]-q[1])})}
