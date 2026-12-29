@@ -20,7 +20,7 @@ header>*{pointer-events:auto}
 h1{font-size:20px;line-height:1.15;font-weight:600;margin:0;padding:11px 14px}
 .seg{display:flex;padding:3px;gap:2px}.seg button[aria-pressed=true]{background:var(--slate);color:#fff}
 .seg button:not([aria-pressed=true]):hover{background:#eceae4}
-.left{display:flex;flex-wrap:wrap;gap:8px}
+.left{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
 footer{position:fixed;left:12px;right:12px;bottom:12px;display:grid;gap:8px;justify-items:center;pointer-events:none}
 footer>*{pointer-events:auto;max-width:100%}
 #rooms{display:flex;gap:6px;overflow-x:auto;padding:6px;scrollbar-width:thin}#rooms button{flex:none;background:#fff;border:1px solid var(--line);text-align:left;line-height:1.15;padding:5px 12px}
@@ -36,6 +36,8 @@ footer>*{pointer-events:auto;max-width:100%}
 #sunw{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:50px}#sun{width:110px;accent-color:var(--larch);min-height:44px}
 dialog{border:0;border-radius:12px;max-width:560px;width:calc(100% - 32px);padding:22px 24px;color:var(--ink);background:#fff;max-height:85%;overflow:auto}dialog::backdrop{background:#1c2a3480}
 dialog h2{margin:0 0 8px;font-size:21px;line-height:1.2}dialog h3{margin:16px 0 4px;font-size:16px}dialog p,dialog ul{margin:0 0 8px}dialog ul{padding-left:20px}dialog button{background:var(--slate);color:#fff;margin-top:10px}
+#title h1{padding-bottom:0}#watch{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;color:var(--larch);font-weight:600;text-decoration:none;border-radius:6px}#watch:hover{text-decoration:underline}#watch:focus-visible{outline:3px solid var(--larch);outline-offset:-2px}#watch svg{width:18px;fill:currentColor}
+#film{max-width:none;max-height:none;width:min(96vw,calc((100vh - 110px)*16/9));padding:0;background:#14191d;color:#fff;overflow:hidden}#film video{display:block;width:100%;aspect-ratio:16/9;background:#000}#film div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 16px}#film p{margin:0}#film button{margin:0;background:#fff;color:#23282c}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#cfdde6;font-size:18px}
 [hidden]{display:none!important}
 #views i{font-style:normal}
@@ -49,7 +51,7 @@ dialog h2{margin:0 0 8px;font-size:21px;line-height:1.2}dialog h3{margin:16px 0 
 <canvas id="c" aria-label="3D model of the houses. Drag to look around."></canvas>
 <div id="labels"></div>
 <header>
- <div class="left"><h1 class="pan">Mountain View, Drumshanbo</h1>
+ <div class="left"><div class="pan" id="title"><h1>Mountain View, Drumshanbo</h1><a id="watch" href="tour.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Watch the video tour</a></div>
  <div class="pan seg" id="houses" role="group" aria-label="Choose a house"></div>
  <div class="pan seg" id="units" role="group" aria-label="Choose a unit" hidden></div></div>
  <div class="left"><label class="pan" id="sunw">Sun <input id="sun" type="range" min="7.5" max="18.5" step=".25" value="14.5" aria-label="Time of day"><span id="sunt">14:30</span></label>
@@ -65,8 +67,9 @@ dialog h2{margin:0 0 8px;font-size:21px;line-height:1.2}dialog h3{margin:16px 0 
 <dialog id="about"><h2>About the model</h2>
 <p>A visual mock-up built from Davitt Plan &amp; Design planning drawings 25013 P04, 25013 P11 rev A and 19076 P02. It is for looking at, not for setting out or pricing.</p>
 <h3>Taken from the drawings</h3><ul><li>Walls, doors, windows, stairs and room positions, from the plan line work</li><li>Floor and ceiling heights, window heights and roof shape, from the sections and elevations</li><li>Furniture layout, mostly as drawn on the plans</li><li>House positions, roads and gardens, from the site layout</li><li>Slate, plaster, dark frames and larch porches on the terrace, from the notes on P11</li></ul>
-<h3>Assumed</h3><ul><li>All inside finishes and colours, kitchen units and lighting</li><li>The detached house's materials, as P04 does not name any</li><li>A few added pieces, such as the desk in the detached house's office</li><li>Units 5 to 7, copied from units 2 to 4 as no drawing for them was supplied</li><li>Ground slopes, smoothed between the spot levels, and simple shapes for the neighbouring houses and trees</li></ul>
+<h3>Assumed</h3><ul><li>All inside finishes and colours, kitchen units and lighting</li><li>The detached house's materials, as P04 does not name any</li><li>A few added pieces, such as the desk in the detached house's office</li><li>Units 5 to 7, copied from units 2 to 4 as no drawing for them was supplied</li><li>Ground slopes, smoothed between the spot levels, and the neighbouring houses, styled on a photo of the existing ones rather than measured</li></ul>
 <button id="close">Close</button></dialog>
+<dialog id="film" aria-label="Video tour"><video id="vid" controls playsinline preload="none" poster="tour.jpg" src="tour.mp4"></video><div><p id="vidn">Video tour, 3 min 16 s, no sound</p><button type="button" id="filmx">Close</button></div></dialog>
 <div id="load"><span>Building the houses…</span></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="houses.js"></script>

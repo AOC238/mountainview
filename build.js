@@ -20,8 +20,8 @@ const MAT={
  glass:new THREE.MeshStandardMaterial({color:0xbfd6de,transparent:true,opacity:.2,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false}),
  obs:new THREE.MeshStandardMaterial({color:0xe4ecee,transparent:true,opacity:.78,roughness:.6,side:THREE.DoubleSide,depthWrite:false}),
  wood:mk(0xb98a57,.55),dark:mk(0x4a3a2c,.6),sofa:mk(0x6f7f83,1),cush:mk(0x8a9a9c,1),throw:mk(0xb5673f,1),linen:mk(0xfbfaf6,1),duvet:mk(0xdfe3e1,1),head:mk(0x8c7f70,1),
- unit:mk(0x5b6b62,.6),top:mk(0xf0ede6,.3),ceramic:mk(0xffffff,.15),rug:mk(0xd9cdb8,1),leaf:mk(0x4d7340,.9),pot:mk(0xd7d2c6,.9),water:mk(0xdfeaec,.1),screen:mk(0x111315,.2),book:mk(0xa9523a,.9),book2:mk(0x33566b,.9),
- fence:mk(0xa98b62,.95),conc:mk(0xaaa69c,.95),nb:mk(0xe3e1da,1),nbr:mk(0x6b7075,1),trunk:mk(0x6d5a45,1),tree:mk(0x5d7d45,1),tree2:mk(0x708f50,1),lamp:mk(0x9aa0a4,.5,{metalness:.5})
+ unit:mk(0x5b6b62,.6),top:mk(0xf0ede6,.3),ceramic:mk(0xffffff,.15),rug:mk(0xd9cdb8,1),leaf:mk(0x4d7340,.9),pot:mk(0xd7d2c6,.9),water:mk(0xdfeaec,.1),screen:mk(0x111315,.2),card:mk(0xb58d5f,1),book:mk(0xa9523a,.9),book2:mk(0x33566b,.9),
+ fence:mk(0xa98b62,.95),conc:mk(0xaaa69c,.95),nbw:mk(0xd8bd99,1),nbt:mk(0xeee5d0,.95),nbf:mk(0xf6f5f1,.6),nbg:mk(0x3f4a52,.25),nbd:mk(0x2b86bd,.5),gold:mk(0xb08a34,1),trunk:mk(0x6d5a45,1),tree:mk(0x5d7d45,1),tree2:mk(0x708f50,1),lamp:mk(0x9aa0a4,.5,{metalness:.5})
 };
 const NOSHADOW=new Set(['glass','obs','water']);
 /* ---------- geometry builder: everything is merged per material ---------- */
@@ -30,8 +30,8 @@ class Builder{
  at(x,y,z,r,fn){const m=new THREE.Matrix4().makeRotationY(r||0).setPosition(x,y,z);this.st.push(this.m.clone().multiply(m));fn();this.st.pop()}
  get m(){return this.st[this.st.length-1]}
  tri(mat,a,b,c,n){const G=this.g[mat]||(this.g[mat]={p:[],n:[],u:[],c:[]});const cr=b.clone().sub(a).cross(c.clone().sub(a));if(cr.dot(n)<0)[b,c]=[c,b];
-  const ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);const wn=n.clone().transformDirection(this.m);
-  for(const v of[a,b,c]){const w=v.clone().applyMatrix4(this.m);G.p.push(w.x,w.y,w.z);if(mat==='paint'){const k=this.tone(v.y,n);G.c.push(k,k*(1-(1-k)*.25),k*(1-(1-k)*.5))}G.n.push(wn.x,wn.y,wn.z);ay>=ax&&ay>=az?(ax>.3?G.u.push(v.z,v.x/ay):G.u.push(v.x,-v.z/ay)):ax>az?G.u.push(v.z,v.y):G.u.push(v.x,v.y)}}
+  const ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);const wn=n.clone().transformDirection(this.m);const T0=mat==='paint'&&this.tint&&this.st.length===1?this.tint((a.x+b.x+c.x)/3+n.x*.08,(a.z+b.z+c.z)/3+n.z*.08):null;
+  for(const v of[a,b,c]){const w=v.clone().applyMatrix4(this.m);G.p.push(w.x,w.y,w.z);if(mat==='paint'){const k=this.tone(v.y,n),t=T0||[1,1,1];G.c.push(k*t[0],k*(1-(1-k)*.25)*t[1],k*(1-(1-k)*.5)*t[2])}G.n.push(wn.x,wn.y,wn.z);ay>=ax&&ay>=az?(ax>.3?G.u.push(v.z,v.x/ay):G.u.push(v.x,-v.z/ay)):ax>az?G.u.push(v.z,v.y):G.u.push(v.x,v.y)}}
  /* walls darken softly where they meet the floor and ceiling */
  tone(y,n){if(this.L===undefined||Math.abs(n.y)>.5)return 1;const f=(d,m)=>{const t=Math.max(0,Math.min(1,d/.45));return m+(1-m)*t};return Math.min(f(y-this.L,.8),f(this.C-y,.84))}
  quad(mat,a,b,c,d,n){if(mat==='paint'&&this.L!==undefined&&Math.abs(n.y)<.5){const ys=[a,b,c,d].map(v=>v.y),y0=Math.min(...ys),y1=Math.max(...ys);const k=[this.L,this.L+.45,this.C-.45,this.C].filter(y=>y>y0+1e-3&&y<y1-1e-3);if(k.length&&ys.every(y=>Math.abs(y-y0)<1e-4||Math.abs(y-y1)<1e-4)){const lo=[a,b,c,d].filter(v=>Math.abs(v.y-y0)<1e-4),lv=[y0,...k,y1];for(let i=0;i<lv.length-1;i++){const P=(v,y)=>V(v.x,y,v.z);const q=[P(lo[0],lv[i]),P(lo[1],lv[i]),P(lo[1],lv[i+1]),P(lo[0],lv[i+1])];this.tri(mat,q[0],q[1],q[2],n);this.tri(mat,q[0],q[2],q[3],n)}return}}
@@ -55,6 +55,8 @@ class Builder{
 }
 const sub=(r,h)=>{const[x0,z0,x1,z1]=r,a=Math.max(x0,h[0]),b=Math.max(z0,h[1]),c=Math.min(x1,h[2]),d=Math.min(z1,h[3]);if(a>=c||b>=d)return[r];return[[x0,z0,x1,b],[x0,d,x1,z1],[x0,b,a,d],[c,b,x1,d]].filter(q=>q[2]-q[0]>1e-3&&q[3]-q[1]>1e-3)};
 const subAll=(rs,hs)=>hs.reduce((a,h)=>a.flatMap(r=>sub(r,h)),rs);
+/* wall colours by room (assumed finishes). Multiplies the base off-white */
+const tintOf=(n,f)=>f==='wet'?[.74,.85,.85]:/^(Bedroom 1|Master)/.test(n)?[.84,.88,.80]:/^Bedroom \/ office/.test(n)?[.80,.87,.92]:/^Bedroom 2/.test(n)?[.95,.86,.77]:/^Bedroom 3/.test(n)?[.82,.88,.93]:/^Bedroom 4/.test(n)?[.94,.89,.74]:/^Sitting/.test(n)?[.80,.85,.83]:/^Nook/.test(n)?[.92,.84,.75]:/^(Store|Attic|Plant|Walk)/.test(n)?[.93,.90,.84]:null;
 const inR=(rs,x,z)=>rs.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]);
 const CUT=1.4;
 /* ---------- roof shapes, from the section drawings ---------- */
@@ -71,8 +73,12 @@ function buildHouse(key){
   const attic=T&&si===2, topE=attic?tTop:()=>key==='detached'&&si===1?5.385:N, topI=attic?z=>Math.min(tUnder(z)+.02,8.05):()=>(key==='detached'&&si===1?5.26:N-.02);
   const cupboard=r=>T&&si===0&&r[0]>4.6&&r[1]>5.2&&r[2]<5.65&&r[3]<6.7;
   for(const mode of['full','cut']){
-   const b=new Builder(),cut=mode==='cut'?L+CUT:1e9;b.L=L;b.C=mode==='cut'?1e9:H.ceil[si];
-   const skirt=r=>{if(attic&&(r[1]<2||r[3]>7.5)&&r[3]-r[1]<1)return;const t=.014,cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2,k=[isIn(r[0]-.05,cz)?t:0,isIn(cx,r[1]-.05)?t:0,isIn(r[2]+.05,cz)?t:0,isIn(cx,r[3]+.05)?t:0];const o=r[0]===0&&key==='x';b.box('lining',r[0]-(k[0]||-.05),L,r[1]-(k[1]||-.05),r[2]+(k[2]||-.05),L+.13,r[3]+(k[3]||-.05))};
+   const b=new Builder(),cut=mode==='cut'?L+CUT:1e9;const RM=H.rooms.filter(r=>r[2]===si).map(r=>[r[3],tintOf(r[0],r[4])]);b.tint=(x,z)=>{const r=RM.find(r=>inR(r[0],x,z));return r&&r[1]&&r[1].map(v=>v**1.8)};
+   const EX=[...new Set(RM.flatMap(r=>r[0].flatMap(q=>[q[0],q[2]])))],EZ=[...new Set(RM.flatMap(r=>r[0].flatMap(q=>[q[1],q[3]])))];
+   // cut long walls where the room beside them changes, so each room can have its own colour
+   const cuts=r=>{const al=r[2]-r[0]>r[3]-r[1],a=al?r[0]:r[1],e=al?r[2]:r[3],o=[a];for(const v of(al?EX:EZ).slice().sort((p,q)=>p-q))if(v>o[o.length-1]+.03&&v<e-.03)o.push(v);o.push(e);return o.slice(1).map((v,i)=>al?[o[i],r[1],v,r[3]]:[r[0],o[i],r[2],v])};
+   b.L=L;b.C=mode==='cut'?1e9:H.ceil[si];
+   const skirt=r=>{if(attic&&(r[1]<2||r[3]>7.5)&&r[3]-r[1]<1)return;const t=.014,cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2,k=[isIn(r[0]-.05,cz)?t:0,isIn(cx,r[1]-.05)?t:0,isIn(r[2]+.05,cz)?t:0,isIn(cx,r[3]+.05)?t:0];const o=r[0]===0&&key==='x';b.box('lining',r[0]-(k[0]||-.001),L,r[1]-(k[1]||-.001),r[2]+(k[2]||-.001),L+.13,r[3]+(k[3]||-.001))};
    const seg=(r,y0,fn,mat)=>{ // wall piece with a top that may follow the roof
     const c0=Math.min(fn(r[1]),cut),c1=Math.min(fn(r[3]),cut),ks=new Set([r[1],r[3]]);let flat=Math.abs(c0-c1)<1e-3;
     if(attic||fn.slope){for(let z=Math.ceil(r[1]*10)/10;z<r[3];z+=.1)ks.add(z);if([...ks].some(z=>Math.abs(Math.min(fn(z),cut)-c0)>1e-3))flat=false}
@@ -80,17 +86,17 @@ function buildHouse(key){
     const zs=[...ks].sort((a,b)=>a-b),p=zs.map(z=>[z,Math.min(fn(z),cut)]);const q=p.filter((v,i)=>!i||i===p.length-1||Math.abs((p[i+1][1]-v[1])*(v[0]-p[i-1][0])-(v[1]-p[i-1][1])*(p[i+1][0]-v[0]))>1e-6);
     b.prism(mat,[[r[1],y0],[r[3],y0],...q.reverse()],r[0],r[2],'x')};
    const base=si?L-.03:-.7;
-   for(const r of WALLS[H.walls[si][0]]){seg(r,base,topE,extMat);skirt(r);if(mode==='full')solids.push([...r,99])}
+   for(const r of WALLS[H.walls[si][0]]){for(const q of cuts(r))seg(q,base,topE,extMat);skirt(r);if(mode==='full')solids.push([...r,99])}
    for(const r of WALLS[H.walls[si][1]]){
     if(cupboard(r)){const s=H.stairs[0],fn=z=>Math.min(topI(z),stairY(s,z)-.24);fn.slope=1;seg(r,L,fn,intMat);if(mode==='full')solids.push([...r,stairY(s,(r[1]+r[3])/2)-.2])}
-    else{seg(r,L,topI,intMat);skirt(r);if(mode==='full')solids.push([...r,99])}}
+    else{for(const q of cuts(r))seg(q,L,topI,intMat);skirt(r);if(mode==='full')solids.push([...r,99])}}
    // windows and outside doors
    for(const[x0,z0,x1,z1,sill,head,bars,kind]of H.win[si]||[]){
     const al=(x1-x0)>(z1-z0)||(kind==='front')||(kind==='arch');const s=L+sill,h=L+head;
     seg([x0,z0,x1,z1],base,()=>s,(n,x,y,z)=>n.y>.5?'sill':extMat(n,x,y,z));
     if(kind==='arch'){if(mode==='full'){const r=(x1-x0)/2,cx=(x0+x1)/2,sp=h-r,p=[[x0,sp]];for(let i=1;i<16;i++){const a=Math.PI-i*Math.PI/16;p.push([cx+r*Math.cos(a),sp+r*Math.sin(a)])}p.push([x1,sp],[x1,5.6],[x0,5.6]);b.prism(extMat,p,z0,z1,'z')}}
     else if(mode==='full'){const f=z=>topE(z);seg([x0,z0,x1,z1],h,f,extMat)}
-    if(mode==='full')solids.push([x0,z0,x1,z1,99]);
+    if(mode==='full')solids.push([x0,z0,x1,z1,99]);if(sill>.2)skirt([x0,z0,x1,z1]);
     // local frame: u along the opening, w across the wall, outer face at w=0
     const len=al?x1-x0:z1-z0,th=al?z1-z0:x1-x0,cx=(x0+x1)/2,cz=(z0+z1)/2,outPos=al?!isIn(cx,z1+.1):!isIn(x1+.1,cz);
     const rot=al?(outPos?0:Math.PI):(outPos?Math.PI/2:-Math.PI/2),ox=al?cx:(outPos?x1:x0),oz=al?(outPos?z1:z0):cz;
@@ -210,6 +216,7 @@ const FURN={
  shower(b,w,d){b.box('ceramic',-w/2,0,-d/2,w/2,.06,d/2);b.box('glass',-w/2,.06,d/2-.015,w/2,1.95,d/2-.005);b.box('steel',-w/2,1.94,d/2-.02,w/2,1.965,d/2);b.box('steel',-.012,.9,-d/2+.02,.012,2,-d/2+.045);b.box('steel',-.012,1.99,-d/2+.02,.012,2.01,-d/2+.3);b.cyl('steel',0,1.97,-d/2+.3,.1,.02)},
  bath(b,w,d){b.box('white',-w/2,0,-d/2,w/2,.5,d/2);b.soft('ceramic',-w/2,.49,-d/2,w/2,.56,d/2,.02);b.soft('water',-w/2+.09,.545,-d/2+.08,w/2-.09,.566,d/2-.08,.01);b.box('steel',-w/2+.06,.56,-.02,-w/2+.09,.72,.02);b.box('steel',-w/2+.06,.7,-.02,-w/2+.22,.72,.02)},
  boxing(b,w,d){b.box('paint',-w/2,0,-d/2,w/2,1.05,d/2);b.box('white',-w/2,1.05,-d/2,w/2,1.075,d/2)},
+ boxes(b,w,d){let x=-w/2;const S=[[.5,.36],[.42,.3],[.46,.4]];for(let i=0;x<w/2-.3;i++){const[q,h]=S[i%3],e=Math.min(q,w/2-x);b.box(i%2?'card':'linen',x,0,-d/2,x+e,h,d/2-.05);b.box(i%2?'book2':'card',x+.04,h,-d/2+.03,x+e-.05,h+.28,d/2-.1);x+=e+.05}},
  cyl(b,w,d){b.cyl('pot',0,.05,0,.26,1.5);b.cyl('steel',.0,1.55,0,.03,.4)},
  plant(b,w,d){b.cyl('pot',0,0,0,.13,.32,.17);b.cyl('trunk',0,.3,0,.02,.5);for(let i=0;i<11;i++){const a=i*2.4,r=.06+.02*i;b.geo('leaf',new THREE.IcosahedronGeometry(.13,1),Math.cos(a)*r,.7+i*.055,Math.sin(a)*r)}}
 };

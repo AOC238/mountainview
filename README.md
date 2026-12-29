@@ -18,4 +18,5 @@ Then open http://localhost:8000. It needs an internet connection, as three.js (r
 - `houses.js`: walls, openings, rooms, stairs and furniture, in metres. Change the layout here
 - `build.js`: materials and colours (`MAT`), and the code that builds walls, roofs and furniture
 - `app.js`: the site, cameras, walking and controls
+- `tour.mp4`, `tour.jpg`: the video fly-through and its cover picture
 - `ground.png`: roads, paths and gardens, traced from the site layout

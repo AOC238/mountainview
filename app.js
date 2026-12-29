@@ -35,7 +35,22 @@ function terrain(img){
  for(const w of[[1.2,-20,-4,7],[15.7,-18,20.4,.8],[20.4,.8,24,18],[-4,7,20.4,.8],[-29.1,13.2,-4,7],[.5,5.9,5.5,24.9],[-19,11,-15.6,24.5]])run('render',...w,1.8,1);
  for(const w of[[1.8,-23.1,9.9,-22.2],[14.8,-23.7,15.7,-18],[1.8,-23.1,1.2,-20],[24,18,26.3,26],[5.5,24.9,7.3,30.7],[-15.6,24.5,-14.2,29.3]])run('render',...w,1,1);
  for(const w of[[-11.7,9.1,-9.8,16.5],[-6.2,7.7,-4.4,15],[7.5,4.1,9.9,13.9],[12.9,2.7,15.5,12.5]])run('fence',...w,1.8);
- for(const[x,z,a]of[[-19,-54,30],[-24.6,-36,17],[36.2,-56,40],[50,-37.5,42],[61.4,-22,28],[67.4,-4.7,-10],[68.7,13.6,0],[72.5,32,15],[59.4,48.3,-35],[41,58,-22],[22,65,-17],[2.3,72.5,-3],[-11.7,-15.7,33]]){const y=ground(x,z);b.at(x,y,z,-a*Math.PI/180,()=>{b.box('nb',-5,-2,-4,5,5.2,4);b.prism('nb',[[-4,5.2],[4,5.2],[0,8.1]],-5,5,'x');slopes(b,8.35,0,4.35,.75,-5.2,5.2,'x',.15,[],'nbr');b.box('nb',-1.6,-2,4,1.6,2.8,5.5);slopes(b,4.2,0,1.8,.8,3.9,5.7,'z',.12,[],'nbr');for(const u of[-3.4,3.4])for(const v of[1,3.5])for(const s of[-4.02,4.02])b.box('frame',u-.6,v,s-.01,u+.6,v+1.25,s+.01)})}
+ // neighbours, styled on a photo of the existing houses: tan render, cream quoins and surrounds, central gable, blue arched door
+ const ROAD=[[-10,-42],[-4,-32],[6,-28],[16,-30],[26,-33],[36,-25],[45,-10],[52,6],[54,20],[53,34],[40,42],[22,49],[4,55]];
+ const arc=(w,sp,x=0)=>{const p=[[x-w/2,0],[x-w/2,sp]];for(let i=1;i<12;i++){const t=Math.PI-i*Math.PI/12;p.push([x+w/2*Math.cos(t),sp+w/2*Math.sin(t)])}p.push([x+w/2,sp],[x+w/2,0]);return p},up=(p,y)=>p.map(q=>[q[0],q[1]+y]);
+ function neighbour(){const W=5.4,D=3.8,E=5.3,F=D+1.1;
+  b.box('nbw',-W,-2,-D,W,E,D);b.prism('nbw',[[-D,E],[D,E],[0,E+2.75]],-W,W,'x');slopes(b,E+2.95,0,D+.3,.73,-W-.12,W+.12,'x',.16);b.box('nbt',-W-.02,-2,-D-.02,W+.02,.3,D+.02);
+  b.box('nbw',-1.75,-2,D-.1,1.75,E,F);b.prism('nbw',[[-1.75,E],[1.75,E],[0,E+1.65]],0,F,'z');slopes(b,E+1.95,0,2.15,.94,0,F+.2,'z',.14);slopes(b,E+1.84,0,2.12,.94,F+.12,F+.24,'z',.26,[],'nbf');b.box('nbt',-1.77,-2,D,1.77,.3,F+.02);
+  b.box('nbw',-W-.05,E,-.5,-W+.75,E+3.7,.5);b.box('nbt',-W-.13,E+3.7,-.58,-W+.83,E+3.85,.58);
+  for(let i=0;i<12;i++){const w=i%2?.42:.26,y=.32+i*.41;for(const s of[-1,1])for(const f of[-1,1]){const x0=s<0?-W-.03:W-w,x1=s<0?-W+w:W+.03,v=i%2?.26:.42;b.box('nbt',x0,y,f>0?D-.02:-D-.03,x1,y+.38,f>0?D+.03:-D+.02);b.box('nbt',s<0?-W-.03:W-.02,y,f>0?D-v:-D-.03,s<0?-W+.02:W+.03,y+.38,f>0?D+.03:-D+v)}}
+  const win=(x,y,z,f,w=.8,h=1.35)=>{const o=(m,x0,y0,x1,y1,t)=>b.box(m,x0,y0,f>0?z:z-t,x1,y1,f>0?z+t:z);o('nbt',x-w/2-.13,y-.13,x+w/2+.13,y+h+.13,.04);o('nbf',x-w/2,y,x+w/2,y+h,.05);o('nbg',x-w/2+.07,y+.07,x-.025,y+h-.07,.055);o('nbg',x+.025,y+.07,x+w/2-.07,y+h-.07,.055);for(const k of[.34,.66])o('nbf',x-w/2,y+h*k-.012,x+w/2,y+h*k+.012,.06)};
+  for(const x of[-4.3,-2.75,2.75,4.3])for(const y of[.85,3.55])win(x,y,D,1);for(const x of[-3.6,-1.2,1.2,3.6])for(const y of[.85,3.55])win(x,y,-D,-1,1.1);
+  b.prism('nbt',up(arc(1.36,1.0),3.42),F,F+.04,'z');b.prism('nbf',up(arc(1.1,.9),3.55),F,F+.05,'z');b.prism('nbg',up(arc(.96,.84),3.62),F,F+.055,'z');b.box('nbf',-.02,3.6,F,.02,4.95,F+.06);b.box('nbf',-.5,4.42,F,.5,4.47,F+.06);
+  b.prism('nbt',up(arc(1.95,1.6),0),F,F+.05,'z');b.prism('nbd',up(arc(1.6,1.55),.02),F,F+.06,'z');for(const x of[-.62,.62])b.box('nbg',x-.1,.8,F,x+.1,1.5,F+.07);b.prism('nbg',up(arc(1.3,.02),1.6),F,F+.07,'z');b.box('nbf',-.02,1.6,F,.02,2.27,F+.075);for(const y of[.35,1.25])b.box('nbg',-.28,y,F,.28,y+.02,F+.068);
+  b.box('conc',-1.1,-1.2,F,1.1,.02,F+1);b.geo('gold',new THREE.IcosahedronGeometry(.75,2),3.4,.25,D+2.4);b.geo('gold',new THREE.IcosahedronGeometry(.5,2),4.2,.1,D+2.7);b.geo('trunk',new THREE.IcosahedronGeometry(.6,1),-4.6,.2,D+1.6)}
+ for(const[x,z,a]of[[-19,-54,30],[-24.6,-36,17],[36.2,-56,40],[50,-37.5,42],[61.4,-22,28],[67.4,-4.7,-10],[68.7,13.6,0],[72.5,32,15],[59.4,48.3,-35],[41,58,-22],[22,65,-17],[2.3,72.5,-3],[-11.7,-15.7,33]]){
+  const n=ROAD.slice().sort((p,q)=>Math.hypot(p[0]-x,p[1]-z)-Math.hypot(q[0]-x,q[1]-z))[0];let r0=0,bd=-9;for(let k=0;k<4;k++){const r=-a*Math.PI/180+k*Math.PI/2,d=Math.sin(r)*(n[0]-x)+Math.cos(r)*(n[1]-z);if(d>bd)bd=d,r0=r}
+  let y=-9;for(const u of[-5,0,5])for(const v of[-4,0,5])y=Math.max(y,ground(x+u*Math.cos(r0)+v*Math.sin(r0),z-u*Math.sin(r0)+v*Math.cos(r0)));b.at(x,y,z,r0,neighbour)}
  for(let i=0;i<44;i++){const v=rnd(),x=-27.5+v*9+(rnd()-.5)*4+ (rnd()*3),z=14+v*34+(rnd()-.5)*5,h=3+rnd()*3.5;if(x>-19+(z-13)*.22)continue;const y=ground(x,z);b.cyl('trunk',x,y-.3,z,.09,h*.6,.05,6);for(let k=0;k<4;k++)b.geo(k%2?'tree':'tree2',new THREE.IcosahedronGeometry(h*(.2+rnd()*.12),1),x+(rnd()-.5)*h*.35,y+h*(.55+k*.13),z+(rnd()-.5)*h*.35)}
  for(let i=0;i<46;i++){const x=-29.5+i*.27+(rnd()-.5),z=13+i*1.1;b.geo('tree',new THREE.IcosahedronGeometry(.8+rnd()*.5,1),x-1,ground(x,z)+.5,z)}
  for(const[x,z]of[[19.8,-34.7],[50,-10.3],[57.8,26.7],[31.9,49],[2.1,41.6]]){const y=ground(x,z);b.cyl('lamp',x,y,z,.08,6,.05,8);b.box('lamp',x-.12,y+6,z-.35,x+.12,y+6.08,z+.35)}
@@ -111,9 +126,13 @@ const zoom=f=>{go.r=Math.max(4,Math.min(160,go.r*f));dirty=2};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(walk()){step(-Math.sin(me.yaw)*-e.deltaY*.002,-Math.cos(me.yaw)*-e.deltaY*.002);where();drawMap();dirty=2}else zoom(Math.exp(e.deltaY*.001))},{passive:false});
 cv.oncontextmenu=e=>e.preventDefault();
 const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'sl',KeyD:'sr',ArrowLeft:'l',ArrowRight:'r',KeyQ:'l',KeyE:'r'};
-addEventListener('keydown',e=>{if(!walk()||!KM[e.code]||/INPUT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;keys[KM[e.code]]=1;moved=true;setTimeout(()=>{if(walk())$('hint').hidden=true},2500);e.preventDefault()});addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+addEventListener('keydown',e=>{if(!walk()||document.querySelector('dialog[open]')||!KM[e.code]||/INPUT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;keys[KM[e.code]]=1;moved=true;setTimeout(()=>{if(walk())$('hint').hidden=true},2500);e.preventDefault()});addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 $('pad').querySelectorAll('button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=0;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0){if(k==='f'||k==='b')for(let i=0;i<6;i++)step(-Math.sin(me.yaw)*(k==='f'?.08:-.08),-Math.cos(me.yaw)*(k==='f'?.08:-.08));else me.yaw+=k==='l'?.35:-.35;where();drawMap();dirty=2}}});
 $('sun').oninput=sunUp;$('info').onclick=()=>$('about').showModal();$('close').onclick=()=>$('about').close();$('about').onclick=e=>{if(e.target===$('about'))$('about').close()};
+
+/* video tour: opens over the page; a modified click still opens the file itself */
+$('watch').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();for(const k in keys)keys[k]=0;$('film').showModal();const p=$('vid').play();if(p)p.catch(()=>{})};
+$('filmx').onclick=()=>{$('vid').pause();$('film').close()};$('film').onclose=()=>$('vid').pause();$('film').onclick=e=>{if(e.target===$('film'))$('film').close()};$('vid').onerror=()=>$('vidn').textContent='The video could not be loaded. Please try again.';
 
 /* ---------- loop ---------- */
 let eye=0,last=performance.now();
